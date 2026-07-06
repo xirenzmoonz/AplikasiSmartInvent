@@ -1,0 +1,146 @@
+================================================================================
+        MASTER DOKUMENTASI TERLENGKAP: SMARTINVENT (ZEN EDITION) - PERSIAPAN UAS
+================================================================================
+
+Dokumen ini adalah panduan pamungkas yang membedah seluruh aspek aplikasi
+SmartInvent secara mendetail. Gunakan ini sebagai bahan belajar utama untuk UAS.
+
+--------------------------------------------------------------------------------
+BAGIAN 1: FILOSOFI & ARSITEKTUR APLIKASI
+--------------------------------------------------------------------------------
+
+1.1 Konsep "Zen Edition"
+Aplikasi ini menggunakan tema Modern Japanese Minimalist. Secara teknis, ini
+diimplementasikan menggunakan Material Design 3 (M3). Penggunaan sudut "cut-corner"
+pada Card dan palet warna Black Zen (#121212) serta Torii Red (#D32F2F) memberikan
+identitas visual yang kuat dan bersih.
+
+1.2 Arsitektur MVVM (Model-View-ViewModel)
+Mengapa MVVM? Karena ini adalah standar industri Android saat ini.
+- MODEL: Berisi data (Room Database & Entity).
+- VIEW: UI (Fragment & XML). Tidak punya logika berat, hanya menampilkan data.
+- VIEWMODEL: Jembatan. Mengambil data dari Model dan menyediakannya untuk View.
+  Manfaatnya: Jika HP diputar (rotate), data tidak hilang karena ViewModel tetap hidup.
+
+--------------------------------------------------------------------------------
+BAGIAN 2: BEDAH DATABASE LOKAL (ROOM PERSISTENCE)
+--------------------------------------------------------------------------------
+
+File Utama: AppDatabase.kt, InventoryDao.kt, NetworkDevice.kt, IpAddress.kt
+
+2.1 Data Entity (NetworkDevice.kt)
+Ini adalah representasi tabel di SQL. Setiap variabel didefinisikan sebagai kolom.
+Poin UAS: "@PrimaryKey(autoGenerate = true)" berarti database yang menentukan
+ID-nya secara otomatis.
+
+2.2 DAO (InventoryDao.kt) - Jantung Database
+Dosen akan bertanya: "Bagaimana cara mencegah data ganda di HP?"
+Jawab: Menggunakan `@Insert(onConflict = OnConflictStrategy.REPLACE)`.
+Jika ada data baru dengan ID yang sama, Room akan otomatis memperbarui data
+lama tersebut (Update), bukan membuat baris baru.
+
+2.3 Flow & LiveData
+Query "getAllDevices()" mengembalikan `Flow`. Di ViewModel, Flow ini diubah
+menjadi `LiveData`.
+Manfaat: UI akan otomatis terupdate secara "Reactive". Jika ada data masuk,
+layar langsung berubah tanpa tombol refresh.
+
+--------------------------------------------------------------------------------
+BAGIAN 3: BEDAH KOMUNIKASI JARINGAN (RETROFIT & REST API)
+--------------------------------------------------------------------------------
+
+File Utama: RetrofitClient.kt, ApiService.kt
+
+3.1 RetrofitClient.kt
+Aplikasi ini pintar dalam menangani IP Server.
+- Logika: `prefs.getString("server_ip", null)`.
+- Jika kosong, ia mendeteksi apakah ini Emulator (10.0.2.2) atau bukan.
+- Konfigurasi ini memungkinkan aplikasi berjalan di berbagai jaringan tanpa
+  perlu mengubah kode (hardcode).
+
+3.2 ApiService.kt
+Menggunakan anotasi `@POST` dan `@GET`. Data dikirim dalam format JSON.
+Anotasi `@Body` digunakan untuk mengirim objek lengkap (misal satu perangkat)
+langsung ke server.
+
+--------------------------------------------------------------------------------
+BAGIAN 4: LOGIKA VIEWMODEL & SINKRONISASI (POIN KRUSIAL UAS)
+--------------------------------------------------------------------------------
+
+File Utama: InventoryViewModel.kt
+
+4.1 Coroutines (viewModelScope.launch)
+Setiap proses jaringan (Push/Pull) dibungkus dalam Coroutines.
+Alasan: Proses internet itu lambat. Jika dijalankan di Main Thread (jalur utama),
+aplikasi akan hang (ANR - Application Not Responding). Coroutines menjalankan ini
+di Background Thread.
+
+4.2 Logika PUSH (Local to Server)
+Prosesnya:
+1. Ambil list data dari Room (`dao.getDevicesSync`).
+2. Kirim satu per satu menggunakan loop `forEach`.
+3. Update `_syncStatus` untuk memberi notifikasi ke user.
+
+4.3 Logika PULL (Server to Local)
+Prosesnya:
+1. Ambil data dari MySQL via Retrofit.
+2. Hapus data lokal agar sinkron (`dao.deleteAllDevices`).
+3. Simpan data baru dari server ke Room.
+
+--------------------------------------------------------------------------------
+BAGIAN 5: BEDAH BACKEND (PHP & MySQL)
+--------------------------------------------------------------------------------
+
+File Utama: add_device.php, database_setup.sql
+
+5.1 MySQL Integrity
+Tabel `network_devices` memiliki constraint `UNIQUE(name)`.
+Tabel `ip_addresses` memiliki constraint `UNIQUE(address)`.
+Ini adalah pertahanan level pertama melawan duplikasi data.
+
+5.2 ON DUPLICATE KEY UPDATE (Kunci Jawaban UAS)
+Di dalam `add_device.php`, kita tidak hanya menggunakan INSERT biasa.
+Query: `INSERT ... ON DUPLICATE KEY UPDATE type=VALUES(type), ...`
+Artinya: Jika MySQL menemukan nama perangkat yang sama, ia tidak akan menolak,
+tapi akan memperbarui (update) data yang ada. Ini menjamin database server
+selalu rapi dan valid.
+
+--------------------------------------------------------------------------------
+BAGIAN 6: FITUR PENDUKUNG (DATA PROCESSING)
+--------------------------------------------------------------------------------
+
+6.1 CSV Export (ToolsFragment.kt)
+Logika: Mengubah `List<NetworkDevice>` menjadi String panjang dengan pemisah koma.
+Format: `ID,Name,Type,Location,Status`.
+Manfaat: Memungkinkan interoperabilitas data (data bisa dibuka di Excel).
+
+6.2 Ping Simulator
+Menggunakan `Random` dan `delay` untuk mensimulasikan latensi jaringan. Ini
+menunjukkan kreativitas dalam UX (User Experience).
+
+--------------------------------------------------------------------------------
+BAGIAN 7: TIPS MENGHADAPI PENGUJI UAS
+--------------------------------------------------------------------------------
+
+Pertanyaan yang Sering Muncul:
+Q: "Bagaimana jika server mati?"
+A: "Aplikasi tetap bisa digunakan secara offline karena menggunakan Room Database.
+    Data akan disimpan dulu di HP, dan baru di-Push saat server kembali aktif."
+
+Q: "Kenapa pilih CSV untuk ekspor?"
+A: "Karena CSV adalah format universal yang ringan dan didukung oleh semua
+    aplikasi spreadsheet seperti Excel dan Google Sheets."
+
+Q: "Apa fungsi ViewBinding?"
+A: "Untuk menghindari 'NullPointerException' dan membuat kode lebih bersih
+    tanpa 'findViewById'."
+
+--------------------------------------------------------------------------------
+PENUTUP
+--------------------------------------------------------------------------------
+Pelajari setiap file Kotlin yang ada. Perhatikan bagaimana data mengalir dari
+Database lokal ke ViewModel, lalu ke Fragment. Pahami juga bagaimana Retrofit
+menghubungkan Android dengan script PHP di XAMPP.
+
+Selamat Berjuang di UAS! Sukses untuk Anda dan Kelompok!
+================================================================================

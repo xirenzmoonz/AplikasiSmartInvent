@@ -1,0 +1,104 @@
+================================================================================
+           PENJELASAN KODE SUMBER SMARTINVENT (BARIS DEMI BARIS)
+================================================================================
+
+Dokumen ini menjelaskan setiap bagian penting dari kode sumber aplikasi SmartInvent
+agar seluruh anggota kelompok memahami cara kerja sistem secara mendalam.
+
+--------------------------------------------------------------------------------
+1. MODEL DATA (ENTITY) - Folder: app/src/main/java/com/example/smartinvent/data/
+--------------------------------------------------------------------------------
+
+A. NetworkDevice.kt
+   - @Entity(tableName = "network_devices"): Memberitahu Room bahwa ini adalah
+     tabel database lokal.
+   - @PrimaryKey(autoGenerate = true): Membuat ID unik otomatis untuk setiap perangkat.
+   - Variabel (name, type, location, status): Menyimpan informasi detail perangkat.
+
+B. IpAddress.kt
+   - @Entity(tableName = "ip_addresses"): Tabel untuk manajemen IP.
+   - address: Alamat IP (Contoh: 192.168.1.1).
+   - deviceId: Menghubungkan IP ini dengan ID perangkat tertentu (Relasi).
+   - status: Status IP (Available, Used, Reserved).
+
+--------------------------------------------------------------------------------
+2. AKSES DATA (DAO) - File: InventoryDao.kt
+--------------------------------------------------------------------------------
+DAO (Data Access Object) adalah tempat kita menulis Query SQL.
+
+- getAllDevices(): Menggunakan 'Flow' agar UI otomatis terupdate jika data berubah.
+- insertDevice(): Menggunakan 'OnConflictStrategy.REPLACE'. Jika kita menambah
+  data dengan ID yang sudah ada, Room akan otomatis memperbarui data tersebut
+  alih-alih error atau duplikat.
+- deleteAllDevices(): Menghapus semua data lokal saat melakukan sinkronisasi 'PULL'.
+
+--------------------------------------------------------------------------------
+3. LOGIKA BISNIS (VIEWMODEL) - File: InventoryViewModel.kt
+--------------------------------------------------------------------------------
+ViewModel adalah "otak" aplikasi. Ia bertugas mengolah data sebelum ditampilkan.
+
+- pushDevices():
+  1. Mengambil semua data perangkat dari database HP (dao.getDevicesSync).
+  2. Melakukan perulangan (forEach) untuk mengirim setiap data ke server PHP.
+  3. Memanggil 'getApi().insertDevice(device)' untuk mengirim data via internet.
+
+- pullDevices():
+  1. Memanggil 'getApi().getAllDevices()' untuk mengambil semua data dari MySQL.
+  2. Menghapus data lama di HP agar sinkron dengan server (dao.deleteAllDevices).
+  3. Memasukkan data baru dari server ke database HP.
+
+- syncStatus: Variabel LiveData yang dipantau oleh UI untuk menampilkan pesan
+  "Sedang Mengunggah..." atau "Sinkronisasi Berhasil".
+
+--------------------------------------------------------------------------------
+4. KONEKSI JARINGAN (RETROFIT) - Folder: data/api/
+--------------------------------------------------------------------------------
+
+A. ApiService.kt
+   - Tempat mendaftarkan semua "pintu" (endpoint) ke server.
+   - @POST("add_device.php"): Mengirim data ke file PHP tersebut.
+   - @GET("get_devices.php"): Meminta data dari file PHP tersebut.
+
+B. RetrofitClient.kt
+   - baseUrl: Alamat server. Di sini ada logika pintar:
+     * Jika pakai Emulator, otomatis pakai IP 10.0.2.2.
+     * Jika pakai HP asli, otomatis pakai IP komputer yang diinput di Settings.
+   - GsonConverterFactory: Mengubah data format JSON dari server menjadi objek
+     Kotlin yang bisa kita baca.
+
+--------------------------------------------------------------------------------
+5. TAMPILAN (FRAGMENTS) - Folder: ui/inventory/
+--------------------------------------------------------------------------------
+
+A. DeviceListFragment.kt
+   - setupRecyclerView: Menyiapkan daftar list perangkat agar bisa di-scroll.
+   - btnPushDevices.setOnClickListener: Saat tombol ditekan, ia memerintahkan
+     ViewModel untuk menjalankan fungsi 'pushDevices()'.
+   - observe(viewLifecycleOwner): UI "mendengarkan" perubahan data. Jika ada
+     perangkat baru, daftar di layar akan otomatis bertambah tanpa perlu refresh manual.
+
+B. ToolsFragment.kt (Simulasi Ping & Ekspor)
+   - simulatePing(): Menggunakan 'delay' dan 'Random' untuk meniru proses ping asli.
+   - shareInventory():
+     1. Mengambil semua data perangkat.
+     2. Menyusunnya menjadi format CSV (ID, Nama, Tipe, Lokasi, Status).
+     3. Membuka menu "Share" Android agar bisa dikirim ke WhatsApp/Email.
+
+--------------------------------------------------------------------------------
+6. BACKEND (PHP & MySQL) - Folder: smartinvent_api/
+--------------------------------------------------------------------------------
+
+A. add_device.php
+   - Mengambil data JSON dari aplikasi Android.
+   - Menggunakan query 'INSERT ... ON DUPLICATE KEY UPDATE'.
+   - LOGIKA: Jika nama perangkat sudah ada di MySQL, maka SQL akan memperbarui
+     data lama. Jika belum ada, baru dibuatkan baris baru. INI KUNCI ANTI-DUPLIKASI.
+
+B. db_config.php
+   - Berisi pengaturan koneksi ke database MySQL (localhost, root, password kosong).
+
+--------------------------------------------------------------------------------
+Saran untuk Kelompok:
+Pelajari alur dari Fragmen (UI) -> ViewModel (Logika) -> Repository/API (Data).
+Jika paham alur ini, kalian akan paham cara kerja aplikasi Android modern.
+================================================================================

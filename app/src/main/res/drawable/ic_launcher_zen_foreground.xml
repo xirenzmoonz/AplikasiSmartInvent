@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <!-- Enso Circle (Incomplete Circle) -->
+    <path
+        android:pathData="M100,40 C133.1,40 160,66.9 160,100 C160,133.1 133.1,160 100,160 C77.5,160 57.7,147.6 47.1,128.9"
+        android:strokeColor="#D32F2F"
+        android:strokeWidth="10"
+        android:strokeLineCap="round" />
+
+    <!-- Central Node -->
+    <path
+        android:fillColor="#F5F5F5"
+        android:pathData="M100,100m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0" />
+
+    <!-- Connector Lines -->
+    <path
+        android:strokeColor="#F5F5F5"
+        android:strokeWidth="3"
+        android:pathData="M100,100 L130,75 M100,100 L130,125" />
+</vector>

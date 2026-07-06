@@ -1,0 +1,21 @@
+===========================================================
+                PANDUAN INSTALASI SMARTINVENT
+===========================================================
+
+1. PERSIAPAN ANDROID STUDIO
+   - Buka Android Studio.
+   - File -> Open -> Pilih folder "SmartInvent".
+   - Tunggu proses "Gradle Sync" hingga selesai.
+
+2. PERSIAPAN BACKEND (SERVER)
+   - Buka XAMPP, jalankan Apache dan MySQL.
+   - Copy folder "smartinvent_api" ke "C:/xampp/htdocs/".
+   - Buka browser, buka "localhost/phpmyadmin".
+   - Buat database baru: "smart_invent_db".
+   - Klik tab "Import", pilih file "database_setup.sql" yang ada di dalam folder "smartinvent_api".
+
+3. MENGHUBUNGKAN APLIKASI
+   - Jalankan aplikasi di HP atau Emulator.
+   - Masuk ke menu "Settings".
+   - Masukkan IP laptop kamu (Cek IP via CMD: ipconfig).
+   - Simpan. Sekarang aplikasi bisa PUSH dan PULL data.

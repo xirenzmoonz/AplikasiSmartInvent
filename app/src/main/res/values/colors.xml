@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black_zen">#121212</color>
+    <color name="gray_zen">#1E1E1E</color>
+    <color name="gray_light_zen">#B0B0B0</color>
+    <color name="white_zen">#F5F5F5</color>
+    <color name="red_zen">#D32F2F</color> <!-- Torii red accent -->
+
+    <color name="primaryColor">#121212</color>
+    <color name="primaryLightColor">#383838</color>
+    <color name="primaryDarkColor">#000000</color>
+    <color name="secondaryColor">#D32F2F</color>
+    <color name="secondaryLightColor">#FF6659</color>
+    <color name="secondaryDarkColor">#9A0007</color>
+    <color name="primaryTextColor">#F5F5F5</color>
+    <color name="secondaryTextColor">#B0B0B0</color>
+</resources>

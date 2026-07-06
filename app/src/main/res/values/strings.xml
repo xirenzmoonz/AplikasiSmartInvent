@@ -1,0 +1,44 @@
+<resources>
+    <string name="app_name">SmartInvent</string>
+    <string name="navigation_drawer_open">Open</string>
+    <string name="navigation_drawer_close">Close</string>
+    <string name="nav_header_title">SMART INVENT</string>
+    <string name="nav_header_subtitle">Modern Minimalist Inventory</string>
+    <string name="nav_header_desc">Logo</string>
+    <string name="action_settings">Settings</string>
+
+    <string name="menu_home">Home</string>
+    <string name="menu_devices">Devices</string>
+    <string name="menu_ipam">IPAM</string>
+    <string name="menu_stats">Stats</string>
+    <string name="menu_tools">Tools</string>
+    <string name="menu_settings">Settings</string>
+
+    <string name="label_device_name">Device Name</string>
+    <string name="label_device_type">Device Type</string>
+    <string name="label_location">Location</string>
+    <string name="label_status">Status</string>
+    <string name="btn_save_device">SAVE DEVICE</string>
+    <string name="btn_save_ip">SAVE IP ADDRESS</string>
+
+    <string name="title_dashboard">SMART INVENT</string>
+    <string name="label_devices">DEVICES</string>
+    <string name="label_ip_usage">IP USAGE</string>
+    <string name="desc_dashboard">Manage network devices and IPs</string>
+
+    <string name="title_device_details">DEVICE DETAILS</string>
+    <string name="title_ip_details">IP DETAILS</string>
+    <string name="placeholder_router">e.g. Router</string>
+    <string name="placeholder_ip_status">Available, Used, Reserved</string>
+
+    <string name="desc_delete">Delete</string>
+    <string name="desc_add">Add</string>
+    <string name="desc_logo">SmartInvent Logo</string>
+    <string name="image_view_item_transform_content_description">Logo</string>
+    <string name="fab_content_description">Action</string>
+
+    <string name="zen_quote">\"Simplicity is the ultimate sophistication.\"</string>
+    <string name="ip_usage_format">%1$d/%2$d</string>
+    <string name="devices_total_format">%1$d Devices Total</string>
+    <string name="ip_allocation_format">%1$d Used / %2$d Total</string>
+</resources>

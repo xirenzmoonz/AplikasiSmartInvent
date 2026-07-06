@@ -1,0 +1,20 @@
+===========================================================
+             PENJELASAN KODE SUMBER (KOTLIN)
+===========================================================
+
+1. MODEL DATA (data/):
+   - NetworkDevice.kt & IpAddress.kt: Mendefinisikan struktur data untuk tabel.
+
+2. DATABASE LOKAL (data/):
+   - AppDatabase.kt: Membuat instance database SQLite (Room).
+   - InventoryDao.kt: Tempat menulis Query SQL untuk HP. Menggunakan REPLACE untuk cegah duplikasi.
+
+3. NETWORK/API (data/api/):
+   - ApiService.kt: Daftar link PHP yang digunakan aplikasi.
+   - RetrofitClient.kt: Mengatur koneksi internet ke laptop (server).
+
+4. LOGIKA BISNIS (ui/inventory/):
+   - InventoryViewModel.kt: Mengatur alur data. PUSH (kirim ke MySQL) dan PULL (ambil dari MySQL).
+
+5. TAMPILAN (Fragments):
+   - Mengatur interaksi tombol, daftar perangkat, dan input data.

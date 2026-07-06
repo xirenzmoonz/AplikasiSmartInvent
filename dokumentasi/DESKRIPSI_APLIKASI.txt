@@ -1,0 +1,51 @@
+LAPORAN PENGEMBANGAN APLIKASI SMARTINVENT (ZEN EDITION)
+Aplikasi Manajemen Inventaris & Konfigurasi Perangkat Jaringan (IPAM Sederhana)
+
+1. Deskripsi Umum
+SmartInvent adalah aplikasi berbasis Android yang dirancang untuk membantu administrator jaringan mengelola infrastruktur perangkat keras dan alokasi alamat IP secara efisien. Dengan mengusung tema "Modern Japanese Minimalist (Zen Edition)", aplikasi ini menggabungkan fungsionalitas teknis yang kuat dengan antarmuka pengguna yang bersih, elegan, dan fokus pada kemudahan navigasi.
+
+2. Metodologi & Arsitektur
+Aplikasi ini dibangun menggunakan standar pengembangan Android modern:
+* Bahasa Pemrograman: Kotlin.
+* Arsitektur: MVVM (Model-View-ViewModel). Memisahkan logika bisnis (ViewModel) dari antarmuka pengguna (View).
+* Database (Persistence): Room Database (SQLite). Digunakan untuk penyimpanan data lokal secara permanen (offline-first).
+* Reactive UI: Menggunakan LiveData dan Flow untuk sinkronisasi data secara otomatis.
+* Navigation: Jetpack Navigation Component untuk manajemen perpindahan antar-fragment yang terpusat.
+* View Binding: Interaksi elemen UI yang aman tanpa findViewById.
+
+3. Detail Implementasi CRUD
+Fitur CRUD (Create, Read, Update, Delete) diimplementasikan secara penuh pada dua modul utama:
+
+A. Manajemen Perangkat Jaringan (Network Devices)
+* Create: Menambahkan perangkat baru (Nama, Tipe, Lokasi, Status).
+* Read: Menampilkan daftar perangkat dalam bentuk Material Cards dan halaman detail.
+* Update: Mengubah informasi perangkat yang sudah ada.
+* Delete: Menghapus perangkat dengan dialog konfirmasi.
+
+B. Manajemen Alamat IP (IPAM)
+* Create: Mendaftarkan alamat IP baru.
+* Read: Memantau ketersediaan IP (Available, Used, Reserved).
+* Update: Mengubah status IP atau deskripsi alokasi.
+* Delete: Menghapus entri IP.
+
+4. Daftar Halaman (Fragments)
+Aplikasi terdiri dari 8 halaman utama:
+1. Dashboard (HomeFragment): Statistik ringkas dan kutipan filosofi Zen.
+2. Inventory List (DeviceListFragment): Daftar perangkat jaringan.
+3. IP Management (IpListFragment): Pengelolaan alamat IP terpusat.
+4. Network Tools (ToolsFragment): Alat bantu berupa Ping Simulator dan Export Data.
+5. Inventory Reports (StatsFragment): Visualisasi progress bar alokasi IP.
+6. Device Detail (DeviceDetailFragment): Rincian teknis lengkap perangkat.
+7. Add/Edit Form (AddEditFragment): Form input dinamis.
+8. Settings (SettingsFragment): Informasi versi aplikasi.
+
+5. Desain & Antarmuka (Material Design 3)
+Aplikasi mengimplementasikan Material Design 3 (M3) dengan kustomisasi tema Jepang:
+* Warna Utama: Black Zen (#121212) sebagai latar belakang.
+* Warna Aksen: Torii Red (#D32F2F) untuk tombol dan status.
+* Tipografi: Sans-serif-light dengan letter spacing modern.
+* Komponen: Zen Cards dengan sudut cut-corner 4dp.
+
+6. Fitur Unggulan (Tools)
+* Ping Simulator: Simulasi pengecekan konektivitas perangkat.
+* Share Summary: Mengirim ringkasan inventaris ke aplikasi lain (WhatsApp/Email).

@@ -1,0 +1,25 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.SmartInvent" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/black_zen</item>
+        <item name="colorOnPrimary">@color/white_zen</item>
+        <item name="colorPrimaryContainer">@color/gray_zen</item>
+        <item name="colorOnPrimaryContainer">@color/white_zen</item>
+
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/red_zen</item>
+        <item name="colorOnSecondary">@color/white_zen</item>
+
+        <!-- Background colors -->
+        <item name="android:windowBackground">@color/black_zen</item>
+        <item name="colorSurface">@color/gray_zen</item>
+        <item name="colorOnSurface">@color/white_zen</item>
+        <item name="colorSurfaceVariant">@color/gray_zen</item>
+        <item name="colorOnSurfaceVariant">@color/gray_light_zen</item>
+
+        <!-- Status bar color. -->
+        <item name="android:statusBarColor">@color/black_zen</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

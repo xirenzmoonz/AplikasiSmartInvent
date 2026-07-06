@@ -1,0 +1,132 @@
+================================================================================
+          ENSIKLOPEDIA KODE SMARTINVENT TOTAL (EDISI UAS TERLENGKAP)
+================================================================================
+
+Dokumen ini adalah replika struktur dan isi dari seluruh proyek SmartInvent.
+Gunakan ini untuk memahami letak file dan fungsi setiap baris kode tanpa terkecuali.
+
+--------------------------------------------------------------------------------
+BAGIAN 1: PETA STRUKTUR FOLDER (DI MANA LETAK KODE?)
+--------------------------------------------------------------------------------
+
+D:/SmartInvent/
+├── app/ (Source Code Android Studio)
+│   ├── src/main/java/com/example/smartinvent/
+│   │   ├── data/ (Logika Database & Model)
+│   │   │   ├── api/ (Logika Jaringan/Retrofit)
+│   │   │   ├── AppDatabase.kt
+│   │   │   ├── InventoryDao.kt
+│   │   │   ├── NetworkDevice.kt
+│   │   │   └── IpAddress.kt
+│   │   ├── ui/ (Tampilan & Fragment)
+│   │   │   ├── inventory/ (Halaman Dashboard, List, Detail)
+│   │   │   └── settings/ (Halaman Konfigurasi IP)
+│   │   └── MainActivity.kt (Entry Point Utama)
+│   └── src/main/res/ (Resource: XML Layout, Gambar, Menu)
+│       ├── layout/ (File desain layar .xml)
+│       ├── menu/ (File desain menu .xml)
+│       ├── values/ (Warna, Teks, Tema)
+│       └── drawable/ (Icon & Background)
+├── smartinvent_api/ (Script PHP untuk Server/XAMPP)
+│   ├── db_config.php (Koneksi Database)
+│   ├── add_device.php (Insert/Update Perangkat)
+│   ├── add_ip.php (Insert/Update IP)
+│   ├── get_devices.php (Ambil data Perangkat)
+│   ├── get_ips.php (Ambil data IP)
+│   └── database_setup.sql (File untuk Import Database)
+└── dokumentasi/ (File panduan belajar)
+
+--------------------------------------------------------------------------------
+BAGIAN 2: BEDAH SOURCE CODE KOTLIN (LOGIKA UTAMA)
+--------------------------------------------------------------------------------
+
+2.1. NetworkDevice.kt (Model Data)
+----------------------------------
+Fungsi: Mendefinisikan kolom apa saja yang ada di tabel "network_devices".
+- '@Entity': Menandai kelas ini sebagai tabel database.
+- '@PrimaryKey(autoGenerate = true)': Menentukan kolom 'id' sebagai kunci utama
+  yang nilainya bertambah otomatis (1, 2, 3...).
+
+2.2. InventoryDao.kt (SQL Interface)
+------------------------------------
+Fungsi: Menulis instruksi SQL untuk aplikasi.
+- '@Insert(onConflict = REPLACE)': Jika kita menyimpan data yang namanya sudah
+  ada, aplikasi akan otomatis memperbarui (update) data tersebut. Ini mencegah
+  duplikasi di HP.
+- 'Flow<List<NetworkDevice>>': Flow memungkinkan data dikirim secara terus-menerus.
+  Jika database berubah, layar akan langsung update otomatis.
+
+2.3. InventoryViewModel.kt (Pusat Logika)
+-----------------------------------------
+Fungsi: Mengelola data antara UI, Database Lokal, dan Server.
+- 'viewModelScope.launch': Menjalankan proses di "background" agar HP tidak lag.
+- 'pushDevices()': Mengambil semua data dari HP dan mengirimkannya satu per satu
+  ke internet melalui fungsi 'getApi().insertDevice()'.
+- 'pullDevices()': Meminta data dari server, lalu memasukkannya ke database HP.
+
+2.4. RetrofitClient.kt (Koneksi Internet)
+-----------------------------------------
+Fungsi: Mengatur bagaimana HP berbicara dengan komputer (server).
+- Logika IP: Jika user tidak mengisi IP di Settings, aplikasi otomatis mendeteksi
+  apakah pakai Emulator (10.0.2.2) atau Wifi (192.168.x.x).
+- 'GsonConverterFactory': Mengubah teks JSON dari server menjadi objek yang
+  dimengerti Kotlin.
+
+--------------------------------------------------------------------------------
+BAGIAN 3: BEDAH SOURCE CODE XML (DESAIN TAMPILAN)
+--------------------------------------------------------------------------------
+
+3.1. fragment_home.xml (Dashboard)
+----------------------------------
+- 'MaterialCardView': Kotak-kotak statistik yang rapi (Zen Style).
+- 'tv_device_count': ID TextView yang menampilkan jumlah perangkat dari ViewModel.
+
+3.2. fragment_device_list.xml (Layar Inventaris)
+------------------------------------------------
+- 'RecyclerView': Komponen list yang sangat efisien untuk menampilkan banyak data.
+- 'btn_push_devices': Tombol untuk memicu fungsi unggah data ke MySQL.
+
+3.3. activity_main.xml (Bingkai Utama)
+--------------------------------------
+- 'DrawerLayout': Menu samping (Sidebar) yang bisa ditarik.
+- 'BottomNavigationView': Menu di bagian bawah layar.
+
+--------------------------------------------------------------------------------
+BAGIAN 4: BEDAH BACKEND (PHP & SQL)
+--------------------------------------------------------------------------------
+
+4.1. add_device.php (Pencegahan Duplikasi MySQL)
+------------------------------------------------
+Fungsi: Menerima data dari Android dan menyimpannya di MySQL.
+- 'real_escape_string': Mencegah serangan SQL Injection (Keamanan).
+- 'ON DUPLICATE KEY UPDATE': Inilah KUNCI UAS. Jika nama perangkat sudah ada
+  di database MySQL, sistem akan meng-UPDATE data yang sudah ada alih-alih
+  membuat baris baru yang sama.
+
+4.2. database_setup.sql (Jantung Database)
+------------------------------------------
+- 'UNIQUE': Keyword ini pada kolom 'name' dan 'address' memastikan tidak ada
+  data yang sama di database. Jika terjadi duplikat, database akan menolaknya.
+
+--------------------------------------------------------------------------------
+BAGIAN 5: ALUR KERJA TOTAL (COCOK UNTUK PRESENTASI UAS)
+--------------------------------------------------------------------------------
+
+1. INPUT: User mengisi form di Android (Fragment).
+2. LOKAL: Data disimpan di database Room melalui DAO (Offline-first).
+3. PUSH: User menekan tombol Push -> ViewModel mengambil data lokal -> Dikirim
+   via Retrofit (JSON) -> Diterima add_device.php -> Disimpan di MySQL.
+4. PULL: User menekan tombol Pull -> get_devices.php mengambil data MySQL ->
+   Dikirim via Retrofit ke HP -> Disimpan ke Room -> UI otomatis update.
+
+--------------------------------------------------------------------------------
+TIPS MENJAWAB PERTANYAAN DOSEN:
+--------------------------------------------------------------------------------
+1. "Kenapa pakai Room?": "Untuk fitur offline-first, Pak. Data tersimpan di HP dulu."
+2. "Bagaimana cara konek ke MySQL?": "Melalui API PHP menggunakan library Retrofit, Pak."
+3. "Anti duplikatnya bagaimana?": "Di HP pakai 'REPLACE' di DAO, di MySQL pakai
+   'UNIQUE' constraint dan 'ON DUPLICATE KEY UPDATE' di PHP, Pak."
+
+================================================================================
+DOKUMEN INI ADALAH KUNCI SUKSES UAS ANDA. SELAMAT BELAJAR!
+================================================================================
