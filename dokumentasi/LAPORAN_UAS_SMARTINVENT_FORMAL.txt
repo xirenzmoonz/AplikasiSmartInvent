@@ -1,0 +1,68 @@
+LAPORAN TUGAS AKHIR / UJIAN AKHIR SEMESTER (UAS)
+MATA KULIAH: PEMROGRAMAN MOBILE / BASIS DATA
+PROYEK: SMARTINVENT - SISTEM MANAJEMEN INVENTARIS JARINGAN
+
+================================================================================
+KATA PENGANTAR
+Laporan ini disusun untuk memenuhi persyaratan nilai Ujian Akhir Semester (UAS).
+SmartInvent dikembangkan sebagai solusi digital dalam pengelolaan infrastruktur
+jaringan yang efisien, aman, dan terintegrasi dengan database pusat.
+================================================================================
+
+I. PENDAHULUAN
+   1.1 Latar Belakang
+       Pengelolaan perangkat jaringan secara manual sering kali menyebabkan
+       kesalahan pendataan dan alokasi alamat IP yang tumpang tindih (duplicate).
+       SmartInvent hadir untuk mendigitalisasi proses ini.
+
+   1.2 Tujuan
+       - Menyediakan penyimpanan data perangkat jaringan yang terstruktur.
+       - Mencegah duplikasi alokasi IP Address.
+       - Memungkinkan sinkronisasi data antara aplikasi mobile dan server pusat.
+
+II. METODOLOGI PENGEMBANGAN
+    Aplikasi ini dikembangkan dengan pendekatan SDLC (Software Development Life
+    Cycle) menggunakan arsitektur MVVM (Model-View-ViewModel) untuk memisahkan
+    logika data dengan antarmuka pengguna.
+
+III. ANALISIS & PERANCANGAN SISTEM
+    3.1 Perancangan Basis Data (Database)
+        - Database: smart_invent_db (MySQL & SQLite/Room).
+        - Tabel network_devices: Menyimpan data fisik perangkat.
+        - Tabel ip_addresses: Menyimpan alokasi IP dan statusnya.
+        - Constraint: UNIQUE pada kolom 'name' dan 'address' untuk integritas data.
+
+    3.2 Alur Sistem (Workflow)
+        1. Local Data: Data disimpan di Room Database (SQLite) untuk akses offline.
+        2. Synchronization: Data dikirim ke MySQL melalui PHP API (Retrofit).
+        3. Integrity: Penggunaan perintah "ON DUPLICATE KEY UPDATE" pada sisi
+           server untuk menjamin tidak ada data ganda.
+
+IV. IMPLEMENTASI FITUR UTAMA
+    4.1 Sinkronisasi PUSH & PULL
+        Memungkinkan administrator jaringan mengunggah data terbaru ke server atau
+        mengambil data terbaru dari tim lain yang tersimpan di MySQL.
+
+    4.2 Manajemen IPAM (IP Address Management)
+        Sistem klasifikasi status IP: Available, Used, dan Reserved.
+
+    4.3 Export Data (CSV)
+        Fitur untuk menghasilkan laporan ringkas dalam format CSV yang kompatibel
+        dengan Microsoft Excel/Google Sheets.
+
+V. PENGUJIAN (TESTING)
+    - Pengujian Simpan Data: Berhasil menyimpan perangkat di database lokal.
+    - Pengujian Sinkronisasi: Berhasil mengirim data ke MySQL melalui XAMPP.
+    - Pengujian Duplikasi: Database MySQL berhasil menolak/memperbarui data
+      jika nama perangkat yang sama dimasukkan kembali.
+
+VI. KESIMPULAN
+    SmartInvent berhasil memenuhi standar aplikasi mobile modern dengan penerapan
+    arsitektur MVVM, database reaktif (Room & Flow), serta integrasi server web
+    (PHP & MySQL). Aplikasi ini siap digunakan sebagai alat bantu manajemen
+    inventaris jaringan yang handal.
+
+================================================================================
+Disusun Oleh: [Nama Anda / Kelompok Anda]
+Akun GitHub: xirenzmoonz
+================================================================================
